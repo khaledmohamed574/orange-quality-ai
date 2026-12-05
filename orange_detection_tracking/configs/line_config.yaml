@@ -1,0 +1,5 @@
+orientation: horizontal
+position_ratio: 0.65
+line_points: null
+crossing_direction: down
+crossing_margin: 3

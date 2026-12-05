@@ -1,0 +1,9 @@
+# Prototype detection uses official Ultralytics YOLO11n COCO weights.
+# This is not a custom-trained orange detector.
+tracker: bytetrack.yaml
+conf_threshold: 0.25
+iou_threshold: 0.45
+track_buffer: 30
+min_box_area: 64
+target_class_name: orange
+detector_source: coco_pretrained_yolo11n

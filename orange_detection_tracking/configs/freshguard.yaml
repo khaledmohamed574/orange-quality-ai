@@ -1,0 +1,10 @@
+# Point base_url at the running FreshGuard backend.
+# The video loop continues if this host is unreachable.
+enabled: true
+base_url: http://10.247.191.184:3000
+line_id: 1
+product_type: orange
+model_version: yolo11n-resnet18-v1
+timeout_seconds: 5
+upload_timeout_seconds: 15
+enable_upload: false

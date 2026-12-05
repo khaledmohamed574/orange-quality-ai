@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orange Quality ResNet18 Model</title>
+  <style>
+    :root { --orange:#f97316; --dark:#172033; --green:#16a34a; --muted:#64748b; }
+    body { margin:0; font-family:Segoe UI,Arial,sans-serif; background:#f8fafc; color:var(--dark); }
+    .container { max-width:1040px; margin:32px auto; padding:24px; }
+    .header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .status { background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:999px; padding:8px 14px; font-weight:700; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-top:22px; }
+    .card { background:white; border:1px solid #e2e8f0; border-radius:14px; padding:16px; box-shadow:0 4px 18px rgba(15,23,42,.05); }
+    .value { font-size:28px; font-weight:800; color:var(--orange); }
+    .label { color:var(--muted); margin-top:4px; font-size:14px; }
+    .section { background:white; border:1px solid #e2e8f0; border-radius:14px; padding:18px; margin-top:16px; overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:14px; }
+    th,td { text-align:left; border-bottom:1px solid #e2e8f0; padding:10px; }
+    th { color:#475569; font-weight:600; background:#f8fafc; }
+    code { background:#f1f5f9; padding:2px 5px; border-radius:5px; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+    .badge-fe { background:#e0f2fe; color:#0369a1; }
+    .badge-ft { background:#fef3c7; color:#b45309; }
+    .badge-best { background:#dcfce7; color:#15803d; margin-left:6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Orange Quality ResNet18</h1>
+        <div>Local PyTorch classification model — 30-epoch full training &amp; test evaluation</div>
+      </div>
+      <div class="status">Fine-tuning complete (30 / 30 epochs)</div>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="value">99.96%</div><div class="label">Test accuracy (2,249 / 2,250)</div></div>
+      <div class="card"><div class="value">99.96%</div><div class="label">Final validation accuracy (Epoch 30)</div></div>
+      <div class="card"><div class="value">Epoch 26</div><div class="label">Best checkpoint (Val loss: 0.00118)</div></div>
+      <div class="card"><div class="value">1</div><div class="label">Misclassified test images (out of 2,250)</div></div>
+    </div>
+
+    <div class="section">
+      <h2>Checkpoint &amp; Configuration</h2>
+      <table>
+        <tr><th>Best checkpoint</th><td><code>orange_classification/models/best_model.pth</code></td></tr>
+        <tr><th>Latest checkpoint</th><td><code>orange_classification/models/latest_checkpoint.pth</code></td></tr>
+        <tr><th>Architecture</th><td>ResNet18 (<code>fc</code>: 512 &rarr; 5)</td></tr>
+        <tr><th>Input size</th><td>224 &times; 224 (ImageNet mean <code>[0.485, 0.456, 0.406]</code>, std <code>[0.229, 0.224, 0.225]</code>)</td></tr>
+        <tr><th>Training stages</th><td>5 feature extraction epochs + 25 fine-tuning epochs (30 total)</td></tr>
+        <tr><th>Final epoch (30) metrics</th><td>Train Acc: <strong>99.84%</strong> | Val Acc: <strong>99.96%</strong> | Train Loss: <code>0.006380</code> | Val Loss: <code>0.002377</code></td></tr>
+        <tr><th>Device used for training</th><td>CPU</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Test Evaluation Summary (2,250 Test Images)</h2>
+      <table>
+        <tr><th>Overall Test Accuracy</th><td><strong>99.96%</strong> (<code>0.999556</code>)</td></tr>
+        <tr><th>Macro Avg Precision</th><td><strong>99.96%</strong> (<code>0.999557</code>)</td></tr>
+        <tr><th>Macro Avg Recall</th><td><strong>99.96%</strong> (<code>0.999556</code>)</td></tr>
+        <tr><th>Macro Avg F1-Score</th><td><strong>99.96%</strong> (<code>0.999556</code>)</td></tr>
+        <tr><th>Misclassified Sample</th><td><code>orignal_data\dataset\cankered_orange\cankered_orange_0166.jpg</code> (Actual: <code>cankered</code>, Predicted: <code>blackspotted</code>, Confidence: <code>95.30%</code>)</td></tr>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Per-Class Test Metrics &amp; FreshGuard Mapping</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>FreshGuard Mapping</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1-Score</th>
+            <th>Support</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>fresh</code></td><td><code>status = good</code></td><td>100.00%</td><td>100.00%</td><td>100.00%</td><td>450</td></tr>
+          <tr><td><code>green</code></td><td><code>status = defective, defect_type = unripe</code></td><td>100.00%</td><td>100.00%</td><td>100.00%</td><td>450</td></tr>
+          <tr><td><code>cankered</code></td><td><code>status = defective, defect_type = cankered</code></td><td>100.00%</td><td>99.78%</td><td>99.89%</td><td>450</td></tr>
+          <tr><td><code>rotten</code></td><td><code>status = defective, defect_type = rotten</code></td><td>100.00%</td><td>100.00%</td><td>100.00%</td><td>450</td></tr>
+          <tr><td><code>blackspotted</code></td><td><code>status = defective, defect_type = blackspotted</code></td><td>99.78%</td><td>100.00%</td><td>99.89%</td><td>450</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Confusion Matrix (Test Set)</h2>
+      <div style="text-align:center; margin-top:12px;">
+        <img src="confusion_matrix.png" alt="Confusion Matrix (99.96% Test Accuracy)" style="max-width:100%; height:auto; border:1px solid #e2e8f0; border-radius:8px;" />
+        <p class="label" style="margin-top:8px;">Confusion matrix from <code>orange_classification/reports/confusion_matrix.png</code> (2,249 / 2,250 correct)</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Full 30-Epoch Training History</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Epoch</th>
+            <th>Stage</th>
+            <th>Train Accuracy</th>
+            <th>Validation Accuracy</th>
+            <th>Train Loss</th>
+            <th>Validation Loss</th>
+            <th>Learning Rates</th>
+            <th>Duration (s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><span class="badge badge-fe">feature_extraction</span></td><td>84.72%</td><td>92.27%</td><td>0.4963</td><td>0.2661</td><td>[0.001]</td><td>530.40</td></tr>
+          <tr><td>2</td><td><span class="badge badge-fe">feature_extraction</span></td><td>93.02%</td><td>95.91%</td><td>0.2310</td><td>0.1670</td><td>[0.001]</td><td>493.80</td></tr>
+          <tr><td>3</td><td><span class="badge badge-fe">feature_extraction</span></td><td>94.19%</td><td>95.91%</td><td>0.1901</td><td>0.1463</td><td>[0.001]</td><td>471.98</td></tr>
+          <tr><td>4</td><td><span class="badge badge-fe">feature_extraction</span></td><td>95.01%</td><td>96.31%</td><td>0.1622</td><td>0.1216</td><td>[0.001]</td><td>455.24</td></tr>
+          <tr><td>5</td><td><span class="badge badge-fe">feature_extraction</span></td><td>95.42%</td><td>97.29%</td><td>0.1438</td><td>0.1075</td><td>[0.001]</td><td>456.86</td></tr>
+          <tr><td>6</td><td><span class="badge badge-ft">fine_tuning</span></td><td>97.69%</td><td>99.64%</td><td>0.0742</td><td>0.0196</td><td>[0.001, 1e-05]</td><td>3957.45</td></tr>
+          <tr><td>7</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.21%</td><td>99.73%</td><td>0.0278</td><td>0.0131</td><td>[0.001, 1e-05]</td><td>1068.43</td></tr>
+          <tr><td>8</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.47%</td><td>99.82%</td><td>0.0169</td><td>0.0069</td><td>[0.001, 1e-05]</td><td>997.45</td></tr>
+          <tr><td>9</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.61%</td><td>99.91%</td><td>0.0119</td><td>0.0045</td><td>[0.001, 1e-05]</td><td>7454.68</td></tr>
+          <tr><td>10</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.76%</td><td>99.96%</td><td>0.0081</td><td>0.0035</td><td>[0.001, 1e-05]</td><td>980.46</td></tr>
+          <tr><td>11</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.76%</td><td>99.96%</td><td>0.0077</td><td>0.0030</td><td>[0.001, 1e-05]</td><td>983.72</td></tr>
+          <tr><td>12</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.80%</td><td>99.96%</td><td>0.0067</td><td>0.0032</td><td>[0.001, 1e-05]</td><td>4239.94</td></tr>
+          <tr><td>13</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.86%</td><td>99.96%</td><td>0.0057</td><td>0.0035</td><td>[0.001, 1e-05]</td><td>2879.14</td></tr>
+          <tr><td>14</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.89%</td><td>99.96%</td><td>0.0035</td><td>0.0022</td><td>[0.001, 1e-05]</td><td>1043.04</td></tr>
+          <tr><td>15</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.81%</td><td>99.96%</td><td>0.0050</td><td>0.0047</td><td>[0.001, 1e-05]</td><td>1915.28</td></tr>
+          <tr><td>16</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.81%</td><td>99.87%</td><td>0.0058</td><td>0.0017</td><td>[0.001, 1e-05]</td><td>1009.31</td></tr>
+          <tr><td>17</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.89%</td><td>99.96%</td><td>0.0035</td><td>0.0025</td><td>[0.001, 1e-05]</td><td>3607.92</td></tr>
+          <tr><td>18</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.88%</td><td>99.91%</td><td>0.0036</td><td>0.0013</td><td>[0.001, 1e-05]</td><td>1028.98</td></tr>
+          <tr><td>19</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.88%</td><td>99.96%</td><td>0.0031</td><td>0.0014</td><td>[0.001, 1e-05]</td><td>4360.12</td></tr>
+          <tr><td>20</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.92%</td><td>99.91%</td><td>0.0021</td><td>0.0013</td><td>[0.001, 1e-05]</td><td>1937.66</td></tr>
+          <tr><td>21</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.87%</td><td>99.96%</td><td>0.0035</td><td>0.0014</td><td>[0.001, 1e-05]</td><td>1082.53</td></tr>
+          <tr><td>22</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.76%</td><td>99.96%</td><td>0.0060</td><td>0.0013</td><td>[0.001, 1e-05]</td><td>17310.35</td></tr>
+          <tr><td>23</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.89%</td><td>99.96%</td><td>0.0056</td><td>0.0026</td><td>[0.001, 1e-05]</td><td>1017.61</td></tr>
+          <tr><td>24</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.93%</td><td>99.96%</td><td>0.0016</td><td>0.0034</td><td>[0.001, 1e-05]</td><td>982.63</td></tr>
+          <tr><td>25</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.94%</td><td>99.96%</td><td>0.0013</td><td>0.0017</td><td>[0.001, 1e-05]</td><td>987.07</td></tr>
+          <tr><td>26 <span class="badge badge-best">Best</span></td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.94%</td><td>99.96%</td><td>0.0024</td><td>0.0012</td><td>[0.001, 1e-05]</td><td>12726.19</td></tr>
+          <tr><td>27</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.89%</td><td>99.96%</td><td>0.0038</td><td>0.0019</td><td>[0.001, 1e-05]</td><td>1133.31</td></tr>
+          <tr><td>28</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.84%</td><td>99.91%</td><td>0.0049</td><td>0.0043</td><td>[0.001, 1e-05]</td><td>1045.66</td></tr>
+          <tr><td>29</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.94%</td><td>99.96%</td><td>0.0017</td><td>0.0012</td><td>[0.001, 1e-05]</td><td>1085.08</td></tr>
+          <tr><td>30</td><td><span class="badge badge-ft">fine_tuning</span></td><td>99.84%</td><td>99.96%</td><td>0.0064</td><td>0.0024</td><td>[0.0005, 5e-06]</td><td>1009.63</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

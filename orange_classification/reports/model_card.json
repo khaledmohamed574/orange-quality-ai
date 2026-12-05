@@ -1,0 +1,53 @@
+{
+  "model_name": "Orange ResNet18 Quality Classifier",
+  "architecture": "resnet18",
+  "checkpoint": "orange_classification/models/best_model.pth",
+  "checkpoint_format": "PyTorch state dictionary checkpoint",
+  "epoch_completed": 30,
+  "stage": "fine_tuning_complete",
+  "status": "completed",
+  "device_used_for_training": "cpu",
+  "image_size": 224,
+  "class_names": [
+    "fresh",
+    "green",
+    "cankered",
+    "rotten",
+    "blackspotted"
+  ],
+  "normalization": {
+    "mean": [0.485, 0.456, 0.406],
+    "std": [0.229, 0.224, 0.225]
+  },
+  "training": {
+    "epochs_configured": 30,
+    "feature_extraction_epochs": 5,
+    "fine_tuning_epochs": 25,
+    "best_epoch": 26,
+    "best_val_loss": 0.0011844656928135242,
+    "final_epoch_train_accuracy": 0.9983809523809524,
+    "final_epoch_val_accuracy": 0.9995555555555555,
+    "final_epoch_train_loss": 0.006380007936729748,
+    "final_epoch_val_loss": 0.002377460064351965
+  },
+  "test_metrics": {
+    "test_images": 2250,
+    "accuracy": 0.9995555555555555,
+    "accuracy_percentage": 99.95555555555555,
+    "macro_precision": 0.9995565410199557,
+    "macro_recall": 0.9995555555555555,
+    "macro_f1": 0.999555555006858,
+    "misclassified_count": 1,
+    "per_class": {
+      "fresh": { "precision": 1.0, "recall": 1.0, "f1_score": 1.0, "support": 450 },
+      "green": { "precision": 1.0, "recall": 1.0, "f1_score": 1.0, "support": 450 },
+      "cankered": { "precision": 1.0, "recall": 0.9977777777777778, "f1_score": 0.9988876529477196, "support": 450 },
+      "rotten": { "precision": 1.0, "recall": 1.0, "f1_score": 1.0, "support": 450 },
+      "blackspotted": { "precision": 0.9977827050997783, "recall": 1.0, "f1_score": 0.9988901220865705, "support": 450 }
+    }
+  },
+  "test_metrics_available": true,
+  "confusion_matrix_available": true,
+  "evaluation_report": "orange_classification/reports/classification_report.json",
+  "confusion_matrix_image": "orange_classification/reports/confusion_matrix.png"
+}

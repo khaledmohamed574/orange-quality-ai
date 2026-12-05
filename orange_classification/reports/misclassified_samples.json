@@ -1,0 +1,8 @@
+[
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0166.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.9530326724052429
+  }
+]

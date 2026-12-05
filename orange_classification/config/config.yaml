@@ -1,0 +1,22 @@
+seed: 42
+num_classes: 5
+class_names:
+  - fresh
+  - green
+  - cankered
+  - rotten
+  - blackspotted
+image_size: 224
+batch_size: 32
+stage1_epochs: 5
+stage2_epochs: 25
+learning_rate_backbone: 0.00001
+learning_rate_head: 0.001
+weight_decay: 0.0001
+patience: 7
+mixed_precision: true
+num_workers: 0
+source_dataset: orignal_data/dataset
+manifest: orange_classification/dataset/split_manifest.json
+output_models: orange_classification/models
+output_reports: orange_classification/reports

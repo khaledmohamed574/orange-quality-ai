@@ -1,0 +1,32 @@
+# Choose the local instance-detection weights/model.
+model: yolo11n.pt
+
+# Put future YOLO instance annotations and images here.
+# Do not use orignal_data/dataset for YOLO instance training; it contains no boxes.
+instance_dataset:
+  data_config: configs/data.yaml
+  dataset_root: orange_detection_tracking/dataset/yolo
+
+# Existing 15,000-image quality classification dataset.
+quality_classifier:
+  dataset_root: orignal_data/dataset
+  weights_output: orange_detection_tracking/weights/quality_classifier.pt
+
+# Detection training settings.
+imgsz: 640
+epochs: 200
+batch: 16
+patience: 30
+seed: 42
+# Use cpu in the current environment. Change to 0 if CUDA is installed and selected.
+device: cpu
+workers: 8
+cos_lr: true
+mosaic: 1.0
+translate: 0.1
+scale: 0.5
+fliplr: 0.5
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+blur_limit: 3

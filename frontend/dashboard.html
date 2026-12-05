@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <title>لوحة تحكم فحص الرؤية الحاسوبية – Orange AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-xxxx" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Bootstrap 5 (RTL) – dark theme overrides -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" integrity="sha384-9ndCyUa1Yz2FNhgjjM5C4TsGy2xzVYSA6kRmw/v4KR4oxLbK56Jc+fvrR1vF8V7X" crossorigin="anonymous" />
+    <style>
+        /* ---------- Dark theme background ---------- */
+        body {
+            background:#121212; /* almost black */
+            color:#e0e0e0;      /* light gray */
+            font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding-top: 1.5rem;
+        }
+        .card {
+            background:#1e1e1e;
+            border:none;
+            border-radius: .8rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,.4);
+        }
+        .card-header {
+            background:#2c2c2c;
+            color:#fff;
+            font-weight:600;
+            border-top-left-radius:.8rem;
+            border-top-right-radius:.8rem;
+        }
+        .metric {
+            font-size:1.6rem;
+            font-weight:600;
+            color:#fff;
+        }
+        .metric-label {
+            font-size:.85rem;
+            color:#bbb;
+        }
+        .progress {
+            height:1.4rem;
+            border-radius:.7rem;
+            overflow:hidden;
+        }
+        .progress-bar {
+            background:#4caf50;
+            transition: width 0.4s ease;
+        }
+        .stage-list {
+            list-style:none;
+            padding:0;
+        }
+        .stage-item {
+            display:flex;
+            align-items:center;
+            padding:.4rem 0;
+            color:#bbb;
+        }
+        .stage-item .fa-circle {
+            margin-left:.6rem;
+            font-size:.8rem;
+        }
+        .stage-waiting .fa-circle {color:#555;}
+        .stage-running .fa-circle {color:#ffeb3b;}
+        .stage-done    .fa-circle {color:#4caf50;}
+        .stage-failed  .fa-circle {color:#f44336;}
+        .stage-item.active {color:#fff; font-weight:600;}
+        .btn-primary {
+            background:#1976d2;
+            border:none;
+        }
+        .btn-primary:hover {background:#1565c0;}
+        .alert-success {background:#2e7d32; border:none;}
+        .alert-danger  {background:#c62828; border:none;}
+        /* Smooth fade for video */
+        #result-video {max-width:100%; border-radius:.5rem;}
+        .fade-in {animation: fadeIn 0.5s forwards;}
+        @keyframes fadeIn {from {opacity:0;} to {opacity:1;}}
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <header class="mb-4">
+            <h2 class="text-center" style="color:#fff;">
+                <i class="fa-solid fa-camera-retro me-2"></i> لوحة فحص Orange AI
+            </h2>
+        </header>
+        <!-- Main grid -->
+        <div class="row g-4">
+            <!-- Left column: upload & progress -->
+            <div class="col-12 col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fa-solid fa-upload me-2"></i> رفع فيديو للمعالجة
+                    </div>
+                    <div class="card-body">
+                        <form id="upload-form" class="mb-3">
+                            <div class="mb-3">
+                                <label for="backend-url" class="form-label">عنوان الـ Backend</label>
+                                <input type="text" class="form-control" id="backend-url" placeholder="http://localhost:8000" value="http://localhost:8000" />
+                            </div>
+                            <div class="mb-3">
+                                <input class="form-control" type="file" id="video-file" accept="video/*" required />
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fa-solid fa-play me-2"></i> بدء المعالجة
+                            </button>
+                        </form>
+                        <div id="progress-section" class="d-none">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span id="stage-label">العملية: تحميل الفيديو</span>
+                                <span id="percentage-label">0%</span>
+                            </div>
+                            <div class="progress mb-2">
+                                <div id="progress-bar" class="progress-bar" role="progressbar" style="width:0%"></div>
+                            </div>
+                            <div class="row text-center small">
+                                <div class="col-6"><span class="metric-label">الإطار</span><br><span id="frame-count" class="metric">0 / 0</span></div>
+                                <div class="col-6"><span class="metric-label">FPS</span><br><span id="fps" class="metric">0</span></div>
+                            </div>
+                            <div class="row text-center small mt-2">
+                                <div class="col-6"><span class="metric-label">الوقت المستغرق</span><br><span id="elapsed" class="metric">00:00</span></div>
+                                <div class="col-6"><span class="metric-label">الوقت المتبقي</span><br><span id="remaining" class="metric">00:00</span></div>
+                            </div>
+                        </div>
+                        <div id="feedback" class="mt-3"></div>
+                    </div>
+                </div>
+                <!-- Pipeline stages panel -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="fa-solid fa-list-steps me-2"></i> مراحل الخوارزمية
+                    </div>
+                    <div class="card-body p-3">
+                        <ul class="stage-list" id="stage-list">
+                            <li class="stage-item stage-waiting" data-stage="load"><i class="fa-solid fa-circle"></i> تحميل الفيديو</li>
+                            <li class="stage-item stage-waiting" data-stage="detect"><i class="fa-solid fa-circle"></i> كشف YOLO11n</li>
+                            <li class="stage-item stage-waiting" data-stage="track"><i class="fa-solid fa-circle"></i> تتبع ByteTrack</li>
+                            <li class="stage-item stage-waiting" data-stage="line"><i class="fa-solid fa-circle"></i> خط الترتيب الافتراضي</li>
+                            <li class="stage-item stage-waiting" data-stage="crop"><i class="fa-solid fa-circle"></i> استخراج القصاصة</li>
+                            <li class="stage-item stage-waiting" data-stage="classify"><i class="fa-solid fa-circle"></i> تصنيف ResNet18</li>
+                            <li class="stage-item stage-waiting" data-stage="backend"><i class="fa-solid fa-circle"></i> مزامنة مع الـ Backend</li>
+                            <li class="stage-item stage-waiting" data-stage="done"><i class="fa-solid fa-circle"></i> إكمال المعالجة</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <!-- Right column: stats & result video -->
+            <div class="col-12 col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="fa-solid fa-chart-bar me-2"></i> إحصائيات الفحص
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center mb-3">
+                            <div class="col-6"><div class="metric-label">فواكه صالحة</div><div id="good" class="metric">‑</div></div>
+                            <div class="col-6"><div class="metric-label">فواكه معطوبة</div><div id="bad" class="metric">‑</div></div>
+                        </div>
+                        <div class="row text-center mb-3">
+                            <div class="col-6"><div class="metric-label">متوسط زمن الاستدلال (ms)</div><div id="latency" class="metric">‑</div></div>
+                        </div>
+                        <div id="download-section" class="d-none text-center">
+                            <a id="download-video" class="btn btn-outline-light btn-sm me-2" href="#" download>
+                                <i class="fa-solid fa-download me-1"></i> تحميل الفيديو المعالج
+                            </a>
+                            <a id="download-json" class="btn btn-outline-light btn-sm me-2" href="#" download>
+                                <i class="fa-solid fa-file-code me-1"></i> JSON
+                            </a>
+                            <a id="download-csv" class="btn btn-outline-light btn-sm" href="#" download>
+                                <i class="fa-solid fa-file-csv me-1"></i> CSV
+                            </a>
+                        </div>
+                        <div id="result-video-container" class="mt-4 d-none">
+                            <h5 class="text-center mb-2">الفيديو مع العلامات</h5>
+                            <video id="result-video" class="w-100" controls></video>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------------------------------------------------------------
+        // Helper utilities
+        // ---------------------------------------------------------------
+        const pad = (n) => n.toString().padStart(2, '0');
+        const formatTime = (seconds) => {
+            const h = Math.floor(seconds/3600);
+            const m = Math.floor((seconds%3600)/60);
+            const s = Math.floor(seconds%60);
+            return `${pad(h)}:${pad(m)}:${pad(s)}`;
+        };
+
+        // ---------------------------------------------------------------
+        // DOM references
+        // ---------------------------------------------------------------
+        const form = document.getElementById('upload-form');
+        const fileInput = document.getElementById('video-file');
+        const backendInput = document.getElementById('backend-url');
+        const feedback = document.getElementById('feedback');
+        const progressSection = document.getElementById('progress-section');
+        const progressBar = document.getElementById('progress-bar');
+        const percentageLabel = document.getElementById('percentage-label');
+        const stageLabel = document.getElementById('stage-label');
+        const frameCountEl = document.getElementById('frame-count');
+        const fpsEl = document.getElementById('fps');
+        const elapsedEl = document.getElementById('elapsed');
+        const remainingEl = document.getElementById('remaining');
+        const goodEl = document.getElementById('good');
+        const badEl = document.getElementById('bad');
+        const latencyEl = document.getElementById('latency');
+        const stageList = document.getElementById('stage-list').children;
+        const resultVideo = document.getElementById('result-video');
+        const resultContainer = document.getElementById('result-video-container');
+        const downloadSection = document.getElementById('download-section');
+        const downloadVideoBtn = document.getElementById('download-video');
+        const downloadJsonBtn = document.getElementById('download-json');
+        const downloadCsvBtn = document.getElementById('download-csv');
+
+        // ---------------------------------------------------------------
+        // State handling – polling backend for real progress
+        // ---------------------------------------------------------------
+        let pollInterval = null;
+        let jobId = null;
+        const POLL_MS = 1200; // 1.2 s – reasonable balance between smooth UI & load
+
+        const stages = [
+            'load', 'detect', 'track', 'line', 'crop', 'classify', 'backend', 'done'
+        ];
+        const stageNames = {
+            load: 'تحميل الفيديو',
+            detect: 'كشف YOLO11n',
+            track: 'تتبع ByteTrack',
+            line: 'خط الترتيب الافتراضي',
+            crop: 'استخراج القصاصة',
+            classify: 'تصنيف ResNet18',
+            backend: 'مزامنة مع الـ Backend',
+            done: 'اكتمل المعالجة'
+        };
+
+        const updateStageUI = (activeStage) => {
+            for (let item of stageList) {
+                const stageKey = item.dataset.stage;
+                item.classList.remove('stage-waiting', 'stage-running', 'stage-done', 'stage-failed', 'active');
+                if (stageKey === activeStage) {
+                    item.classList.add('stage-running', 'active');
+                } else if (stages.indexOf(stageKey) < stages.indexOf(activeStage)) {
+                    item.classList.add('stage-done');
+                } else {
+                    item.classList.add('stage-waiting');
+                }
+            }
+            stageLabel.textContent = `العملية: ${stageNames[activeStage] || ''}`;
+        };
+
+        const showAlert = (msg, type='danger') => {
+            feedback.innerHTML = `<div class="alert alert-${type} d-flex align-items-center" role="alert">
+                <i class="fa-solid ${type==='success'?'fa-check-circle':'fa-exclamation-circle'} me-2"></i>
+                ${msg}
+            </div>`;
+        };
+
+        const startPolling = (job) => {
+            jobId = job;
+            progressSection.classList.remove('d-none');
+            // reset UI
+            progressBar.style.width = '0%';
+            percentageLabel.textContent = '0%';
+            frameCountEl.textContent = '0 / 0';
+            fpsEl.textContent = '0';
+            elapsedEl.textContent = '00:00';
+            remainingEl.textContent = '00:00';
+            updateStageUI('load');
+            // start interval
+            pollInterval = setInterval(async () => {
+                try {
+                    const base = backendInput.value.trim() || 'http://localhost:8000';
+                    const resp = await fetch(`${base.replace(/\/+$/,'')}/status/${jobId}`);
+                    if (!resp.ok) throw new Error(`Status ${resp.status}`);
+                    const data = await resp.json();
+                    // Expected shape (adjust to your backend):
+                    // { total_frames, processed_frames, fps, elapsed_seconds, stage, stats: {good, bad, latency}, video_url, json_url, csv_url }
+                    const percent = data.total_frames ? Math.round((data.processed_frames / data.total_frames) * 100) : 0;
+                    progressBar.style.width = `${percent}%`;
+                    percentageLabel.textContent = `${percent}%`;
+                    frameCountEl.textContent = `${data.processed_frames} / ${data.total_frames}`;
+                    fpsEl.textContent = data.fps?.toFixed(1) ?? '0';
+                    elapsedEl.textContent = formatTime(data.elapsed_seconds || 0);
+                    // Estimate remaining based on current fps (simple linear estimate)
+                    const remainingSec = data.fps && data.fps>0 ? (data.total_frames - data.processed_frames) / data.fps : 0;
+                    remainingEl.textContent = formatTime(remainingSec);
+                    // Update stats
+                    goodEl.textContent = data.stats?.good ?? '‑';
+                    badEl.textContent = data.stats?.bad ?? '‑';
+                    latencyEl.textContent = data.stats?.latency ? `${data.stats.latency.toFixed(1)} ms` : '‑';
+                    // Stage UI
+                    updateStageUI(data.stage);
+                    // When completed
+                    if (data.stage === 'done' || percent >= 100) {
+                        clearInterval(pollInterval);
+                        showAlert('اكتملت المعالجة بنجاح.', 'success');
+                        // Show result video & download links if backend provides them
+                        if (data.video_url) {
+                            resultVideo.src = data.video_url;
+                            resultContainer.classList.remove('d-none');
+                            resultVideo.classList.add('fade-in');
+                        }
+                        if (data.video_url) downloadVideoBtn.href = data.video_url;
+                        if (data.json_url) downloadJsonBtn.href = data.json_url;
+                        if (data.csv_url) downloadCsvBtn.href = data.csv_url;
+                        if (data.video_url || data.json_url || data.csv_url) downloadSection.classList.remove('d-none');
+                    }
+                } catch (e) {
+                    console.error(e);
+                    clearInterval(pollInterval);
+                    showAlert('خطأ في جلب حالة المعالجة: ' + e.message, 'danger');
+                }
+            }, POLL_MS);
+        };
+
+        // ---------------------------------------------------------------
+        // Form submit – upload video & start backend job
+        // ---------------------------------------------------------------
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const file = fileInput.files[0];
+            if (!file) { showAlert('اختر ملف فيديو أولاً.', 'warning'); return; }
+            const base = backendInput.value.trim() || 'http://localhost:8000';
+            const formData = new FormData();
+            formData.append('video', file);
+            try {
+                showAlert('جاري رفع الفيديو …', 'info');
+                const resp = await fetch(`${base.replace(/\/+$/,'')}/process_video`, {method:'POST', body:formData});
+                if (!resp.ok) throw new Error(`خطأ الخادم ${resp.status}`);
+                const json = await resp.json();
+                const job = json.job_id;
+                if (!job) throw new Error('لم يتم إرجاع job_id من الخادم');
+                showAlert('تم بدء المعالجة. جارٍ المتابعة …', 'info');
+                startPolling(job);
+            } catch (err) {
+                console.error(err);
+                showAlert('فشل رفع الفيديو: ' + err.message, 'danger');
+            }
+        });
+    </script>
+</body>
+</html>

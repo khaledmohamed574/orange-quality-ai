@@ -1,0 +1,95 @@
+{
+  "accuracy": 0.9995555555555555,
+  "classification_report": {
+    "fresh": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "green": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "cankered": {
+      "precision": 1.0,
+      "recall": 0.9977777777777778,
+      "f1-score": 0.9988876529477196,
+      "support": 450.0
+    },
+    "rotten": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 450.0
+    },
+    "blackspotted": {
+      "precision": 0.9977827050997783,
+      "recall": 1.0,
+      "f1-score": 0.9988901220865705,
+      "support": 450.0
+    },
+    "accuracy": 0.9995555555555555,
+    "macro avg": {
+      "precision": 0.9995565410199557,
+      "recall": 0.9995555555555555,
+      "f1-score": 0.999555555006858,
+      "support": 2250.0
+    },
+    "weighted avg": {
+      "precision": 0.9995565410199556,
+      "recall": 0.9995555555555555,
+      "f1-score": 0.999555555006858,
+      "support": 2250.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      450,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      450,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      449,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      450,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      450
+    ]
+  ],
+  "test_images": 2250,
+  "misclassified_count": 1,
+  "misclassified_samples": [
+    {
+      "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0166.jpg",
+      "actual_label": "cankered",
+      "predicted_label": "blackspotted",
+      "confidence": 0.9530326724052429
+    }
+  ]
+}

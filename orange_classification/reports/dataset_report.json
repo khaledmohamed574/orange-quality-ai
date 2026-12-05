@@ -1,0 +1,28 @@
+{
+  "source": "orignal_data\\dataset",
+  "total_images": 15000,
+  "class_counts": {
+    "blackspotted_orange": 3000,
+    "cankered_orange": 3000,
+    "fresh_orange": 3000,
+    "green_orange": 3000,
+    "rotten_orange": 3000
+  },
+  "class_distribution_percent": {
+    "blackspotted_orange": 20.0,
+    "cankered_orange": 20.0,
+    "fresh_orange": 20.0,
+    "green_orange": 20.0,
+    "rotten_orange": 20.0
+  },
+  "dimensions": {
+    "224x224": 15000
+  },
+  "formats": {
+    "JPEG": 15000
+  },
+  "corrupt_count": 0,
+  "corrupt_images": [],
+  "exact_duplicate_count": 0,
+  "exact_duplicates": []
+}

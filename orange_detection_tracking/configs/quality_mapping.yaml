@@ -1,0 +1,10 @@
+# Maps ResNet18 class names to FreshGuard inspection status.
+# Edit this file rather than changing application code.
+good_classes:
+  - fresh
+
+defect_types:
+  green: unripe
+  cankered: cankered
+  rotten: rotten
+  blackspotted: blackspotted

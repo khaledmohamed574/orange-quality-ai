@@ -1,0 +1,422 @@
+[
+  {
+    "image_path": "orignal_data\\dataset\\fresh_orange\\fresh_orange_2667.jpg",
+    "actual_label": "fresh",
+    "predicted_label": "rotten",
+    "confidence": 0.6252762675285339
+  },
+  {
+    "image_path": "orignal_data\\dataset\\fresh_orange\\fresh_orange_2525.jpg",
+    "actual_label": "fresh",
+    "predicted_label": "blackspotted",
+    "confidence": 0.5649418234825134
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0279.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "green",
+    "confidence": 0.6641138792037964
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0176.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.5069209933280945
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0213.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.5081989765167236
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0332.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "green",
+    "confidence": 0.5343237519264221
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0311.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "green",
+    "confidence": 0.6990231275558472
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0082.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.7934370636940002
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_2901.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "fresh",
+    "confidence": 0.8989083170890808
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0125.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "green",
+    "confidence": 0.7400338053703308
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_2896.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "fresh",
+    "confidence": 0.9817755222320557
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0162.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.8906022310256958
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_2910.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "fresh",
+    "confidence": 0.7118318676948547
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_2324.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.4093468487262726
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0431.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.8904905319213867
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0020.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "fresh",
+    "confidence": 0.6926383376121521
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0278.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "green",
+    "confidence": 0.6745471954345703
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0427.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.6997615694999695
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0322.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "fresh",
+    "confidence": 0.5090048909187317
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_2326.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "fresh",
+    "confidence": 0.38833898305892944
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0166.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "blackspotted",
+    "confidence": 0.9666025638580322
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0395.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "green",
+    "confidence": 0.6071798205375671
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_2878.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "fresh",
+    "confidence": 0.911648154258728
+  },
+  {
+    "image_path": "orignal_data\\dataset\\cankered_orange\\cankered_orange_0392.jpg",
+    "actual_label": "cankered",
+    "predicted_label": "green",
+    "confidence": 0.7623168230056763
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2891.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "cankered",
+    "confidence": 0.5169005990028381
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1244.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.5061220526695251
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2071.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.4945906102657318
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_0609.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.9476566910743713
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2064.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.7914742231369019
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2889.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.537791907787323
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2640.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.6113038659095764
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2068.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "cankered",
+    "confidence": 0.40488189458847046
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_0821.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.8905051946640015
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2377.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.8742048144340515
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2854.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "cankered",
+    "confidence": 0.5459395051002502
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1663.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.419464111328125
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2067.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.7328348159790039
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1817.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.7019836902618408
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1235.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.47663965821266174
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1822.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.5694555640220642
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_0635.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.937999963760376
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2573.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.6241828203201294
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1230.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.5810635089874268
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1015.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.494737446308136
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2660.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.5465617775917053
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1176.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.5968257188796997
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_0611.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.688521146774292
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1243.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "cankered",
+    "confidence": 0.4152989685535431
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2084.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.47814154624938965
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1212.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.5656062364578247
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2087.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "cankered",
+    "confidence": 0.4991646111011505
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2162.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "cankered",
+    "confidence": 0.8662360310554504
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2081.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "cankered",
+    "confidence": 0.7124823331832886
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_1177.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "blackspotted",
+    "confidence": 0.6947503089904785
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2069.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.4122792184352875
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2945.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.8235206604003906
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2494.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.7247813940048218
+  },
+  {
+    "image_path": "orignal_data\\dataset\\rotten_orange\\rotten_orange_2497.jpg",
+    "actual_label": "rotten",
+    "predicted_label": "fresh",
+    "confidence": 0.9091126918792725
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0430.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.5065950751304626
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0182.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.5803549885749817
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0446.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.7575200200080872
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_2888.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "fresh",
+    "confidence": 0.5227894186973572
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0082.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.4445473849773407
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_2959.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.522726833820343
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0539.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.530495285987854
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0119.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.5622011423110962
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0217.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.6588675379753113
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0399.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.7935305237770081
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0275.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.577046275138855
+  },
+  {
+    "image_path": "orignal_data\\dataset\\blackspotted_orange\\blackspotted_orange_0394.jpg",
+    "actual_label": "blackspotted",
+    "predicted_label": "cankered",
+    "confidence": 0.7832446098327637
+  }
+]
