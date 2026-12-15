@@ -45,6 +45,7 @@ def test_predict_image_contract_with_real_model():
     assert data["success"] is True
     assert data["product_type"] == "orange"
     assert data["status"] in {"good", "defective"}
+    assert data["final_classification"] == ("good" if data["status"] == "good" else "bad")
     if data["status"] == "good":
         assert data["defect_type"] is None
     else:
@@ -99,5 +100,6 @@ def test_job_status_contains_freshguard_and_streamlit_fields():
         assert status["elapsed_seconds"] >= 4
         assert status["elapsed"] >= 4
         assert status["estimated_remaining"] == 6
+        assert status["final_classification"] == "good"
     finally:
         backend_app.video_jobs.pop(job_id, None)

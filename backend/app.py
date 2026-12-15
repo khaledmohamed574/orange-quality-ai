@@ -8,6 +8,7 @@ from typing import Dict, Any
 from io import BytesIO
 
 from PIL import Image, UnidentifiedImageError
+import numpy as np
 import torch
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -31,8 +32,11 @@ from orange_detection_tracking.paths import (
 from orange_detection_tracking.quality.mapping import (
     DEFAULT_REVIEW_THRESHOLD,
     IMAGE_MODEL_VERSION,
+    apply_green_peel_calibration,
     build_cv_prediction_contract,
     load_quality_mapping,
+    summarize_good_bad,
+    to_binary_classification,
     validate_product_type,
 )
 
@@ -98,6 +102,7 @@ class ClassificationResponse(BaseModel):
     product_type: str
     predicted_class: str
     status: str
+    final_classification: str
     defect_type: str | None = None
     confidence: float
     confidence_percentage: str
@@ -118,7 +123,9 @@ class JobStatusResponse(BaseModel):
     elapsed_seconds: int
     elapsed: int
     estimated_remaining: int = 0
+    final_classification: str | None = None
     stats: Dict[str, Any]
+    fruits: list[Dict[str, Any]] | None = None
     video_url: str | None = None
     json_url: str | None = None
     csv_url: str | None = None
@@ -211,10 +218,19 @@ async def predict_single_image(
             class_name: round(float(probs[i].item()), 4)
             for i, class_name in enumerate(class_names)
         }
+        bgr_image = np.asarray(pil_image)[:, :, ::-1].copy()
+        calibrated = apply_green_peel_calibration(
+            bgr_image,
+            {
+                "predicted_class": class_names[pred_idx],
+                "confidence": confidence,
+                "probabilities": prob_dict,
+            },
+        )
         contract = build_cv_prediction_contract(
-            predicted_class=class_names[pred_idx],
-            confidence=confidence,
-            probabilities=prob_dict,
+            predicted_class=calibrated["predicted_class"],
+            confidence=calibrated["confidence"],
+            probabilities=calibrated["probabilities"],
             product_type=validated_product,
             size_category=None,  # Single-image ResNet18 classifier has no bounding-box size calibration
             model_version=IMAGE_MODEL_VERSION,
@@ -226,6 +242,7 @@ async def predict_single_image(
             product_type=contract["product_type"],
             predicted_class=contract["predicted_class"],
             status=contract["status"],
+            final_classification=to_binary_classification(contract["status"]),
             defect_type=contract["defect_type"],
             confidence=contract["confidence"],
             confidence_percentage=contract["confidence_percentage"],
@@ -283,6 +300,22 @@ async def process_video(video: UploadFile | None = File(None), file: UploadFile 
         video_path.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="Uploaded video file is empty.")
 
+    def _build_stats(good: int, bad: int, latency_ms: float, class_breakdown: Dict[str, int] | None = None) -> Dict[str, Any]:
+        total = int(good) + int(bad)
+        final_cls = summarize_good_bad(good, bad)
+        payload: Dict[str, Any] = {
+            "good": int(good),
+            "bad": int(bad),
+            "total": total,
+            "good_percentage": round((good / total) * 100.0, 1) if total > 0 else 0.0,
+            "bad_percentage": round((bad / total) * 100.0, 1) if total > 0 else 0.0,
+            "final_classification": final_cls,
+            "latency_ms": round(float(latency_ms), 1),
+        }
+        if class_breakdown is not None:
+            payload["class_breakdown"] = class_breakdown
+        return payload
+
     video_jobs[job_id] = {
         "job_id": job_id,
         "stage": "queued",
@@ -292,7 +325,9 @@ async def process_video(video: UploadFile | None = File(None), file: UploadFile 
         "fps": 0.0,
         "elapsed_seconds": 0,
         "start_time": time.time(),
-        "stats": {"good": 0, "bad": 0, "latency_ms": 0.0},
+        "final_classification": None,
+        "stats": _build_stats(0, 0, 0.0),
+        "fruits": None,
     }
 
     def _run_bg():
@@ -310,7 +345,8 @@ async def process_video(video: UploadFile | None = File(None), file: UploadFile 
                         "progress_percentage": int((frame_idx / total_frames) * 100) if total_frames > 0 else 0,
                         "fps": round(fps, 1),
                         "elapsed_seconds": int(time.time() - video_jobs[job_id]["start_time"]),
-                        "stats": {"good": good, "bad": bad, "latency_ms": round(latency * 1000, 1)},
+                        "final_classification": summarize_good_bad(good, bad),
+                        "stats": _build_stats(good, bad, latency * 1000),
                     })
 
             system = OrangeTrackingSystem(
@@ -322,7 +358,22 @@ async def process_video(video: UploadFile | None = File(None), file: UploadFile 
                 progress_reporter=on_progress,
             )
             video_jobs[job_id]["stage"] = "processing"
-            system.run_inference(str(video_path), output_dir=out_dir)
+            result_data = system.run_inference(str(video_path), output_dir=out_dir)
+
+            final_cls = summarize_good_bad(system.good_count, system.bad_count)
+            class_breakdown = (result_data.get("summary") or {}).get("class_breakdown", {})
+            fruits_list = [
+                {
+                    "fruit_id": f["fruit_id"],
+                    "classification": f.get("classification", to_binary_classification(f["status"])),
+                    "status": f["status"],
+                    "predicted_class": f["predicted_class"],
+                    "defect_type": f.get("defect_type"),
+                    "confidence": f["confidence"],
+                    "size_category": f.get("size_category"),
+                }
+                for f in (result_data.get("fruits") or [])
+            ]
 
             video_jobs[job_id].update({
                 "stage": "completed",
@@ -330,11 +381,14 @@ async def process_video(video: UploadFile | None = File(None), file: UploadFile 
                 "video_url": f"/output/{job_id}/annotated.mp4",
                 "json_url": f"/output/{job_id}/results.json",
                 "csv_url": f"/output/{job_id}/results.csv",
-                "stats": {
-                    "good": system.good_count,
-                    "bad": system.bad_count,
-                    "latency_ms": round(system.avg_latency * 1000, 1),
-                },
+                "final_classification": final_cls,
+                "stats": _build_stats(
+                    system.good_count,
+                    system.bad_count,
+                    system.avg_latency * 1000,
+                    class_breakdown=class_breakdown,
+                ),
+                "fruits": fruits_list,
             })
         except Exception as ex:
             video_jobs[job_id]["stage"] = "failed"
@@ -371,6 +425,11 @@ def get_job_status(job_id: str):
     else:
         estimated_remaining = 0
 
+    stats = dict(job.get("stats", {}))
+    final_classification = job.get("final_classification")
+    if final_classification is None and ("good" in stats or "bad" in stats):
+        final_classification = summarize_good_bad(int(stats.get("good", 0)), int(stats.get("bad", 0)))
+
     return JobStatusResponse(
         job_id=job_id,
         stage=stage,
@@ -381,7 +440,9 @@ def get_job_status(job_id: str):
         elapsed_seconds=elapsed,
         elapsed=elapsed,
         estimated_remaining=estimated_remaining,
-        stats=job.get("stats", {}),
+        final_classification=final_classification,
+        stats=stats,
+        fruits=job.get("fruits"),
         video_url=job.get("video_url"),
         json_url=job.get("json_url"),
         csv_url=job.get("csv_url"),

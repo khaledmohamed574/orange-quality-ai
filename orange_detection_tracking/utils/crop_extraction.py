@@ -3,7 +3,13 @@ from __future__ import annotations
 import numpy as np
 
 
-def extract_crop(frame: np.ndarray, bbox: list[int] | tuple[int, int, int, int], padding: int = 8) -> np.ndarray:
+def extract_crop(
+    frame: np.ndarray,
+    bbox: list[int] | tuple[int, int, int, int],
+    padding: int = 8,
+    *,
+    copy: bool = True,
+) -> np.ndarray:
     if not isinstance(frame, np.ndarray) or frame.ndim != 3:
         raise ValueError("frame must be a NumPy BGR image")
     if len(bbox) != 4:
@@ -17,4 +23,5 @@ def extract_crop(frame: np.ndarray, bbox: list[int] | tuple[int, int, int, int],
     y2 = min(height, y2 + padding)
     if x2 <= x1 or y2 <= y1:
         raise ValueError("bbox does not produce a valid crop")
-    return frame[y1:y2, x1:x2].copy()
+    view = frame[y1:y2, x1:x2]
+    return view.copy() if copy else view

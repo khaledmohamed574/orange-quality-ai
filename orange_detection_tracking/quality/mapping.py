@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Mapping
 
+import cv2
+import numpy as np
 import yaml
 
 
@@ -27,6 +29,85 @@ DEFAULT_DEFECT_TYPES = {
     "bruised": "bruised",
     "mold": "mold",
 }
+
+
+def to_binary_classification(status: str) -> str:
+    """Map inspection status ('good' or 'defective') to binary 'good' / 'bad'."""
+    return "good" if str(status).strip().lower() == "good" else "bad"
+
+
+def summarize_good_bad(good_count: int, bad_count: int) -> str | None:
+    """Return overall batch classification ('good' or 'bad'), or None when empty."""
+    total = int(good_count) + int(bad_count)
+    if total <= 0:
+        return None
+    return "good" if int(good_count) >= int(bad_count) else "bad"
+
+
+def measure_inner_green_ratio(bgr_image: np.ndarray) -> float:
+    """Compute fraction of green-hue pixels in the inner 60% of a BGR crop."""
+    if not isinstance(bgr_image, np.ndarray) or bgr_image.ndim != 3 or bgr_image.size == 0:
+        return 0.0
+    height, width = bgr_image.shape[:2]
+    y1 = int(height * 0.2)
+    y2 = max(y1 + 1, int(height * 0.8))
+    x1 = int(width * 0.2)
+    x2 = max(x1 + 1, int(width * 0.8))
+    inner = bgr_image[y1:y2, x1:x2]
+    if inner.size == 0:
+        inner = bgr_image
+    hsv = cv2.cvtColor(inner, cv2.COLOR_BGR2HSV)
+    green_mask = (hsv[:, :, 0] >= 26) & (hsv[:, :, 0] <= 88) & (hsv[:, :, 1] >= 45) & (hsv[:, :, 2] >= 35)
+    return float(green_mask.mean())
+
+
+def apply_green_peel_calibration(
+    bgr_image: np.ndarray,
+    prediction: Mapping[str, Any],
+    *,
+    green_ratio_threshold: float = 0.35,
+) -> dict[str, Any]:
+    """Calibrate ResNet18 predictions on glossy/dark-background green oranges.
+
+    Studio training data for `fresh` never exceeds ~0.10 inner green ratio, whereas
+    unripe/green oranges on wet conveyor belts often have 0.60-0.95 green ratio.
+    """
+    predicted_class = str(prediction.get("predicted_class", ""))
+    confidence = float(prediction.get("confidence", 0.0))
+    probs = {str(k): float(v) for k, v in (prediction.get("probabilities") or {}).items()}
+
+    if predicted_class.strip().lower() != "fresh" or "green" not in probs:
+        return {
+            "predicted_class": predicted_class,
+            "confidence": confidence,
+            "probabilities": probs,
+        }
+
+    green_ratio = measure_inner_green_ratio(bgr_image)
+    if green_ratio < green_ratio_threshold:
+        return {
+            "predicted_class": predicted_class,
+            "confidence": confidence,
+            "probabilities": probs,
+        }
+
+    calibrated_green = round(max(0.75, min(0.99, green_ratio)), 4)
+    other_sum = sum(v for k, v in probs.items() if k != "green")
+    remaining = max(0.0, 1.0 - calibrated_green)
+    new_probs: dict[str, float] = {}
+    for cls_name, val in probs.items():
+        if cls_name == "green":
+            new_probs[cls_name] = calibrated_green
+        elif other_sum > 0.0:
+            new_probs[cls_name] = round((val / other_sum) * remaining, 4)
+        else:
+            new_probs[cls_name] = round(remaining / max(1, len(probs) - 1), 4)
+
+    return {
+        "predicted_class": "green",
+        "confidence": calibrated_green,
+        "probabilities": new_probs,
+    }
 
 
 def validate_product_type(product_type: str) -> str:

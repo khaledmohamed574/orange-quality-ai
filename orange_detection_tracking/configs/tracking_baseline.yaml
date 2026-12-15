@@ -1,0 +1,23 @@
+# Baseline fallback detection configuration (preserved from pre-optimization settings).
+tracker: bytetrack_baseline.yaml
+conf_threshold: 0.12
+iou_threshold: 0.60
+imgsz: 960
+max_det: 300
+agnostic_nms: true
+augment: false
+half: auto
+track_buffer: 45
+min_box_area: 100
+max_box_area_ratio: 0.25
+max_aspect_ratio: 2.2
+suppress_enclosing_boxes: true
+min_track_frames: 3
+max_quality_samples: 3
+quality_sample_interval: 5
+target_class_name: orange
+target_class_names:
+  - orange
+  - apple
+  - carrot
+detector_source: coco_pretrained_yolo11n

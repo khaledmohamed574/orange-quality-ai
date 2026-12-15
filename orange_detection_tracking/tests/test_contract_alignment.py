@@ -8,11 +8,14 @@ from orange_detection_tracking.quality.mapping import (
     ALLOWED_DEFECT_TYPES,
     IMAGE_MODEL_VERSION,
     VIDEO_MODEL_VERSION,
+    apply_green_peel_calibration,
     build_cv_prediction_contract,
     compute_needs_review,
     load_quality_mapping,
     map_quality_decision,
     normalize_confidence,
+    summarize_good_bad,
+    to_binary_classification,
 )
 
 
@@ -102,3 +105,38 @@ def test_freshguard_client_rejects_unmapped_enums():
             confidence=0.9,
             line_id=1,
         )
+
+
+def test_binary_good_bad_helpers_and_green_calibration():
+    import numpy as np
+
+    assert to_binary_classification("good") == "good"
+    assert to_binary_classification("defective") == "bad"
+    assert summarize_good_bad(0, 0) is None
+    assert summarize_good_bad(5, 2) == "good"
+    assert summarize_good_bad(1, 3) == "bad"
+
+    # Pure green BGR crop -> HSV hue ~60 should calibrate 'fresh' -> 'green'
+    green_crop = np.full((60, 60, 3), (30, 180, 40), dtype=np.uint8)
+    calibrated = apply_green_peel_calibration(
+        green_crop,
+        {
+            "predicted_class": "fresh",
+            "confidence": 0.99,
+            "probabilities": {"fresh": 0.99, "green": 0.01, "rotten": 0.0, "cankered": 0.0, "blackspotted": 0.0},
+        },
+    )
+    assert calibrated["predicted_class"] == "green"
+    assert calibrated["confidence"] >= 0.75
+
+    # Pure orange BGR crop -> stays 'fresh'
+    orange_crop = np.full((60, 60, 3), (0, 140, 255), dtype=np.uint8)
+    untouched = apply_green_peel_calibration(
+        orange_crop,
+        {
+            "predicted_class": "fresh",
+            "confidence": 0.99,
+            "probabilities": {"fresh": 0.99, "green": 0.01, "rotten": 0.0, "cankered": 0.0, "blackspotted": 0.0},
+        },
+    )
+    assert untouched["predicted_class"] == "fresh"

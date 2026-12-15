@@ -1,44 +1,37 @@
-"""Convenient entry point for loading the ResNet‑18 quality classifier.
+"""Convenient entry point for loading and caching the ResNet-18 quality classifier.
 
-The production code (``orange_detection_tracking.main.OrangeTrackingSystem``) expects a
-function ``load_classifier(path)`` that returns a tuple:
+``OrangeTrackingSystem`` expects ``load_classifier(path)`` to return:
 
     (model, class_names, image_size, device)
 
-where ``model`` is a ``torch.nn.Module`` ready for inference, ``class_names`` is a list
-ordered by the numeric class index, ``image_size`` matches the size used during training
-(224 × 224), and ``device`` is the torch device the model resides on.
-
-The actual implementation lives in ``orange_detection_tracking.quality.model`` as the
-``OrangeQualityClassifier`` class.  This thin wrapper simply instantiates that class and
-extracts the required fields.
+A thread-safe cache avoids reloading ``best_model.pth`` repeatedly across video jobs.
 """
 
+from __future__ import annotations
+
+import threading
 from pathlib import Path
-from typing import Tuple, List
+from typing import List, Tuple
 
 from .model import OrangeQualityClassifier
 
+_CLASSIFIER_CACHE: dict[tuple[str, str | None], OrangeQualityClassifier] = {}
+_CACHE_LOCK = threading.Lock()
 
-def load_classifier(weights: Path | str) -> Tuple[object, List[str], int, str]:
-    """Load the trained ResNet‑18 quality classifier.
 
-    Parameters
-    ----------
-    weights: Path | str
-        Path to the ``.pth`` checkpoint produced by the training script.
+def get_cached_classifier(weights: Path | str, device: str | None = None) -> OrangeQualityClassifier:
+    """Return a cached ``OrangeQualityClassifier`` instance keyed by resolved weights path and device."""
+    resolved = str(Path(weights).resolve())
+    key = (resolved, device)
+    with _CACHE_LOCK:
+        classifier = _CLASSIFIER_CACHE.get(key)
+        if classifier is None:
+            classifier = OrangeQualityClassifier(resolved, device=device)
+            _CLASSIFIER_CACHE[key] = classifier
+        return classifier
 
-    Returns
-    -------
-    tuple
-        ``(model, class_names, image_size, device)`` compatible with the existing
-        ``OrangeTrackingSystem.classify_crop`` implementation.
-    """
-    classifier = OrangeQualityClassifier(weights)
-    # Model already on the appropriate device
-    model = classifier.model
-    # Build an ordered list of class names according to the numeric index
-    class_names = [classifier.idx_to_class[i] for i in sorted(classifier.idx_to_class)]
-    image_size = 224  # Fixed by the training transforms (Resize((224,224)))
-    device = str(classifier.device)
-    return model, class_names, image_size, device
+
+def load_classifier(weights: Path | str, device: str | None = None) -> Tuple[object, List[str], int, str]:
+    """Load (or reuse from cache) the trained ResNet-18 quality classifier."""
+    classifier = get_cached_classifier(weights, device=device)
+    return classifier.model, list(classifier.class_names), classifier.image_size, str(classifier.device)
